@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蛋白质浓度计算工作台 | A280 + 消光系数</title>
+<style>
+  :root {
+    --bg: #FAF9F3; --panel: #ECE9E2; --ink: #000000; --muted: #5a5a52;
+    --accent: #0279EE; --green: #75A025; --orange: #FF9400; --line: #d8d4c8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Liberation Sans", Arimo, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.5; padding: 24px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card h2 { font-size: 15px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--panel); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 14px; background: var(--bg); }
+  textarea { min-height: 110px; resize: vertical; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 110px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-left: 8px; }
+  .badge.dna { background: #E9ED4C; } .badge.aa { background: #FD9BED; } .badge.bad { background: #ffd6cf; color: #a33; }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi { background: var(--panel); border-radius: 8px; padding: 10px 12px; }
+  .kpi .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .u { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .kpi .k { font-size: 11px; color: var(--muted); }
+  .conc { background: #023a6e; color: #fff; }
+  .conc .v { color: #E9ED4C; font-size: 26px; }
+  .conc .k, .conc .u { color: #bcd6ee; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .warn { font-size: 12px; color: #a33a1f; margin-top: 6px; }
+  .formula { font-family: ui-monospace, Consolas, monospace; background: var(--panel); border-radius: 6px;
+             padding: 8px 10px; font-size: 13px; margin-top: 10px; }
+  .btn { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 8px 18px;
+         font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); font-weight: 400; padding: 6px 12px; }
+  .composition { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  footer { margin-top: 18px; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap">
+    <div>
+      <h1>蛋白质浓度计算工作台</h1>
+      <div class="sub">序列 → 分子量 → ε280 消光系数 → A280 定量（Beer–Lambert 定律）。所有计算在浏览器本地完成，序列不会上传。</div>
+    </div>
+    <button class="btn ghost" id="clearAllBtn" title="清空所有输入与结果">一键清除</button>
+  </div>
+
+  <div class="grid">
+    <!-- 左：序列与消光系数 -->
+    <div class="card">
+      <h2>① 序列输入 <span id="seqBadge" class="badge" style="display:none"></span></h2>
+      <textarea id="seq" placeholder="粘贴氨基酸序列（FASTA 头部行会自动忽略）或 DNA/RNA 序列（自动翻译）&#10;例如：MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG" spellcheck="false"></textarea>
+      <div class="row">
+        <div>
+          <label>DNA 翻译起点（仅 DNA 有效）</label>
+          <select id="frame">
+            <option value="atg">从第一个 ATG 到终止密码子</option>
+            <option value="atg-long">从第一个 ATG 翻译到底（忽略终止）</option>
+            <option value="f1">整个序列按读码框 1 翻译</option>
+          </select>
+        </div>
+        <div>
+          <label>半胱氨酸状态（影响 ε280）</label>
+          <select id="cys">
+            <option value="red">全部还原（游离 –SH，不贡献 ε）</option>
+            <option value="ox">全部形成二硫键（按 Cys 对计数）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="kpi"><div class="k">氨基酸残基数</div><div class="v" id="rLen">–</div></div>
+        <div class="kpi"><div class="k">分子量（平均）</div><div class="v" id="rMW">–<span class="u"> Da</span></div></div>
+        <div class="kpi"><div class="k">ε280（估算，M⁻¹cm⁻¹）</div><div class="v" id="rEps">–</div></div>
+        <div class="kpi"><div class="k">A280(0.1%)（1 mg/mL 的吸光值）</div><div class="v" id="rA01">–</div></div>
+      </div>
+      <div class="composition" id="rComp"></div>
+    </div>
+
+    <!-- 右：浓度计算 -->
+    <div class="card">
+      <h2>② A280 浓度测定</h2>
+      <div class="row">
+        <div>
+          <label>A280（实测吸光值）</label>
+          <input type="number" id="abs" step="any" min="0" placeholder="例如 0.45">
+        </div>
+        <div>
+          <label>ε280（M⁻¹cm⁻¹，可覆盖）</label>
+          <input type="number" id="eps" step="any" placeholder="由序列自动填入">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>光程 l（cm）</label>
+          <input type="number" id="path" step="any" value="1">
+        </div>
+        <div>
+          <label>稀释倍数 d</label>
+          <input type="number" id="dil" step="any" value="1">
+        </div>
+        <div>
+          <label>分子量 MW（Da，可覆盖）</label>
+          <input type="number" id="mwoff" step="any" placeholder="由序列自动填入">
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="kpi conc"><div class="k">蛋白质浓度</div><div class="v" id="cMgmL">–</div><div class="u">mg/mL</div></div>
+        <div class="kpi conc"><div class="k">摩尔浓度</div><div class="v" id="cUM">–</div><div class="u">µM</div></div>
+        <div class="kpi"><div class="k">以 % (w/v, g/100 mL) 计</div><div class="v" id="cGL">–</div></div>
+        <div class="kpi"><div class="k">A280 是否在线性范围（0.05–1.5）</div><div class="v" id="cRange">–</div></div>
+      </div>
+
+      <div class="formula">c = A280 × d / (ε × l)　[mol/L]；　c(mg/mL) = c × MW　（g/L ≡ mg/mL）</div>
+      <div class="warn" id="warnBox"></div>
+      <button class="btn ghost" id="exampleBtn" style="margin-top:10px">载入示例（人源泛素）</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>③ 遗传密码拓展：掺入非天然氨基酸（uAA）</h2>
+    <div class="row">
+      <div style="flex:3; min-width:240px">
+        <label>野生型（WT）蛋白序列（支持粘贴 DNA，自动翻译）</label>
+        <textarea id="uaaSeq" placeholder="粘贴 WT 蛋白序列" spellcheck="false" style="min-height:80px"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>uAA 位点（1 起始，可用逗号指定多位点）</label>
+        <input type="text" id="uaaPos" placeholder="例如 33 或 33,58">
+      </div>
+      <div>
+        <label>掺入方式</label>
+        <select id="uaaMode">
+          <option value="rep">替换原残基（TAG 琥珀密码子取代）</option>
+          <option value="ins">额外插入（原残基保留）</option>
+        </select>
+      </div>
+      <div>
+        <label>uAA 名称（可选）</label>
+        <input type="text" id="uaaName" placeholder="例如 pAzF">
+      </div>
+      <div>
+        <label>uAA 分子量（Da）</label>
+        <input type="number" id="uaaMW" step="any" min="0" placeholder="例如 182.18">
+      </div>
+      <div>
+        <label>输入质量类型</label>
+        <select id="uaaMassType">
+          <option value="free">游离氨基酸（自动减 H₂O）</option>
+          <option value="res">已是残基质量</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="uaaUseAbove">使用上方序列</button>
+      <button class="btn ghost" id="uaaToCalc">将 uAA 蛋白 MW 用于②的浓度计算</button>
+    </div>
+    <div class="results">
+      <div class="kpi"><div class="k">WT 蛋白 MW</div><div class="v" id="uaaWt">–</div></div>
+      <div class="kpi"><div class="k">位点替换信息</div><div class="v" id="uaaSite" style="font-size:15px">–</div></div>
+      <div class="kpi"><div class="k">ΔMW（相对 WT）</div><div class="v" id="uaaDelta">–</div></div>
+      <div class="kpi conc"><div class="k"><span id="uaaTitleOut">uAA</span> 蛋白 MW</div><div class="v" id="uaaNew">–</div></div>
+    </div>
+    <div class="warn" id="uaaWarn"></div>
+    <div class="hint" id="uaaSeqOut" style="white-space:pre-wrap; word-break:break-all"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>④ 结果导出到剪贴板</h2>
+    <div class="row">
+      <div style="flex:2; min-width:260px">
+        <label>选择要输出的条目（可多选，预览随输入自动更新）</label>
+        <div id="exportChecks" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:2px 14px; font-size:13px; margin-top:4px"></div>
+      </div>
+      <div style="flex:1; min-width:170px">
+        <label>输出格式</label>
+        <select id="exportFmt">
+          <option value="lines">每行「条目: 值」</option>
+          <option value="tsv">TSV（Tab 分隔，可直接贴入 Excel）</option>
+          <option value="json">JSON</option>
+        </select>
+        <label style="margin-top:10px">文件头</label>
+        <select id="exportNote">
+          <option value="1">包含（工具名 + 时间戳）</option>
+          <option value="0">不包含</option>
+        </select>
+      </div>
+    </div>
+    <textarea id="exportPreview" readonly spellcheck="false" style="min-height:110px; margin-top:10px; background:#fff" placeholder="导出内容预览"></textarea>
+    <div class="row" style="margin-top:10px; align-items:center">
+      <div style="flex:0 0 auto">
+        <button class="btn" id="copyBtn">复制到剪贴板</button>
+      </div>
+      <div style="flex:0 0 auto; display:flex; gap:8px">
+        <button class="btn ghost" id="checkAll">全选</button>
+        <button class="btn ghost" id="checkNone">全不选</button>
+      </div>
+      <div style="flex:1">
+        <span class="hint" id="copyStatus"></span>
+      </div>
+    </div>
+  </div>
+
+  <footer>ε 为序列估算值（Edelhoch 法），关键样品建议实测校准；详见 README。</footer>
+</div>
+
+<script>
+// ---------- 平均残基质量（自由氨基酸 − H2O，ExPASy 平均值） ----------
+const RES_AVG = {
+  A:71.0788, R:156.1875, N:114.1038, D:115.0886, C:103.1388,
+  Q:128.1307, E:129.1155, G:57.0519,  H:137.1411, I:113.1594,
+  L:113.1594, K:128.1741, M:131.1926, F:147.1766, P:97.1167,
+  S:87.0782,  T:101.1051, W:186.2132, Y:163.1760, V:99.1326,
+  X:114.5962, U:150.0388, O:237.3018, B:114.5962, Z:128.6231, J:113.1594
+};
+const H2O = 18.01528;
+// 结果暂存（供模块④剪贴板导出读取）
+const R = { seq:{}, conc:{}, uaa:{} };
+
+// ---------- 标准遗传密码 ----------
+const CODON = (() => {
+  const t = "TTT F,TTT F,TTC F,TTA L,TTG L,CTT L,CTC L,CTA L,CTG L,ATT I,ATC I,ATA I,ATG M,GTT V,GTC V,GTA V,GTG V,TCT S,TCC S,TCA S,TCG S,CCT P,CCC P,CCA P,CCG P,ACT T,ACC T,ACA T,ACG T,GCT A,GCC A,GCA A,GCG A,TAT Y,TAC Y,TAA *,TAG *,CAT H,CAC H,CAA Q,CAG Q,AAT N,AAC N,AAA K,AAG K,GAT D,GAC D,GAA E,GAG E,TGT C,TGC C,TGA *,TGG W,CGT R,CGC R,CGA R,CGG R,AGT S,AGC S,AGA R,AGG R,GGT G,GGC G,GGA G,GGG G";
+  const m = {};
+  t.split(",").forEach(p => { const [c, a] = p.split(" "); if (!(c in m)) m[c] = a; });
+  return m;
+})();
+
+function cleanSeq(raw) {
+  const lines = raw.split(/\r?\n/);
+  const body = lines.filter(l => !l.trim().startsWith(">")).join("");
+  return body.replace(/[^A-Za-z]/g, "").toUpperCase();
+}
+function detectType(s) {
+  const n = s.length || 1;
+  const dna = (s.match(/[ACGTU]/g) || []).length / n;
+  const prot = (s.match(/[EFILKPQR]/g) || []).length / n;
+  if (prot > 0.05) return "aa";
+  if (dna > 0.95 && prot === 0) return "dna";
+  return "amb";
+}
+function revComp(s){ // 供 ATG 搜索用（双链 DNA 均可能转录）
+  const map = {A:'T', T:'A', G:'C', C:'G', U:'A', N:'N'};
+  return s.split('').reverse().map(c => map[c] || 'N').join('');
+}
+function translateFrame(s) { // 按框 1 全长翻译，* 表示终止
+  let out = "";
+  for (let i = 0; i + 2 < s.length; i += 3) {
+    const aa = CODON[s.substr(i,3).replace(/U/g,'T')] || 'X';
+    if (aa === '*') break;
+    out += aa;
+  }
+  return out;
+}
+function dnaToProtein(s, mode) {
+  const dna = s.replace(/U/g, 'T');
+  if (mode === 'f1') return translateFrame(dna);
+  // 找第一个 ATG（正链）
+  const idx = dna.indexOf('ATG');
+  if (idx === -1) return translateFrame(dna); // 无 ATG 时按框 1 兜底
+  let out = "M";
+  for (let i = idx + 3; i + 2 < dna.length; i += 3) {
+    const aa = CODON[dna.substr(i,3)] || 'X';
+    if (aa === '*') { if (mode === 'atg') break; }
+    out += aa;
+  }
+  return out;
+}
+function molWeight(seq) {
+  let m = 0, unknown = 0;
+  for (const a of seq) { if (RES_AVG[a] !== undefined) m += RES_AVG[a]; else unknown++; }
+  m += H2O; // 蛋白质 = Σ残基 + H2O
+  return { mw: m, unknown };
+}
+function eps280(seq, cystine) {
+  const nW = (seq.match(/W/g) || []).length;
+  const nY = (seq.match(/Y/g) || []).length;
+  const nC = (seq.match(/C/g) || []).length;
+  const pairs = Math.floor(nC / 2);
+  const eps = 5500 * nW + 1490 * nY + 125 * (cystine ? pairs : 0);
+  return { eps, nW, nY, nC };
+}
+function fmt(x, dec) {
+  if (x === null || x === undefined || isNaN(x)) return "–";
+  return x.toLocaleString("zh-CN", { maximumFractionDigits: dec, minimumFractionDigits: dec });
+}
+
+const $ = id => document.getElementById(id);
+let lastMW = null, lastEps = null;
+
+function compute() {
+  const raw = $("seq").value;
+  const badge = $("seqBadge");
+  const warn = $("warnBox");
+  warn.textContent = "";
+  const setKpi = (id, html) => $(id).innerHTML = html;
+
+  if (!raw.trim()) {
+    badge.style.display = "none";
+    ["rLen","rMW","rEps","rA01"].forEach(id => setKpi(id, "–"));
+    setKpi("rComp", ""); setKpi("cMgmL","–"); setKpi("cUM","–"); setKpi("cGL","–"); setKpi("cRange","–");
+    lastMW = lastEps = null;
+    R.seq = {};
+    return;
+  }
+
+  let protein = "";
+  const s = cleanSeq(raw);
+  let type = detectType(s);
+
+  if (type === "dna" && $("frame").value) {
+    protein = dnaToProtein(s, $("frame").value);
+  } else if (type === "amb") {
+    // 序列混有罕见字符：按 DNA 翻译（X 视为未知氨基酸）
+    type = "dna";
+    protein = dnaToProtein(s, $("frame").value);
+  } else {
+    protein = s;
+  }
+
+  // 徽标
+  badge.style.display = "inline-block";
+  if (type === "dna") { badge.textContent = "已识别为 DNA，翻译后 " + protein.length + " aa"; badge.className = "badge dna"; }
+  else { badge.textContent = "已识别为蛋白质序列"; badge.className = "badge aa"; }
+
+  const { mw, unknown } = molWeight(protein);
+  const { eps, nW, nY, nC } = eps280(protein, $("cys").value === "ox");
+  lastMW = mw; lastEps = eps;
+  R.seq = { type: type === "dna" ? "DNA→翻译蛋白" : "氨基酸序列", len: protein.length,
+            mw: +mw.toFixed(2), eps: eps, a01: eps ? +(eps / mw).toFixed(3) : null,
+            comp: "Trp " + nW + " / Tyr " + nY + " / Cys " + nC };
+
+  setKpi("rLen", protein.length);
+  setKpi("rMW", fmt(mw, 2) + '<span class="u"> Da</span>');
+  setKpi("rEps", eps ? fmt(eps, 0) : "0");
+  setKpi("rA01", eps ? (eps / mw).toFixed(3) : "–");
+  setKpi("rComp", `组成：Trp ${nW} · Tyr ${nY} · Cys ${nC}` +
+        (nC > 0 ? ($("cys").value === "ox" ? `（按 ${Math.floor(nC/2)} 对二硫键）` : "（游离 –SH）") : "") +
+        (unknown ? ` · ${unknown} 个未识别残基按 X 计` : "") +
+        ` · 理论 pI/序列分析请用 ProtParam 等工具`);
+  if (type === "dna" && protein.length === 0) warn.textContent = "DNA 序列中未找到可读框（缺少 ATG 或序列太短）";
+  if (nW === 0 && nY === 0 && nC < 2) warn.textContent += " 提示：序列不含 Trp/Tyr（且无二硫键），ε280 估算值接近 0，A280 定量不可靠。";
+
+  // 覆盖值仅在用户未手改时跟随序列更新：始终回填空值或之前由序列生成的值
+  if ($("eps").dataset.auto !== "0") { $("eps").value = eps || ""; $("eps").dataset.auto = "1"; }
+  if ($("mwoff").dataset.auto !== "0") { $("mwoff").value = mw.toFixed(2); $("mwoff").dataset.auto = "1"; }
+  calcConc();
+}
+
+function calcConc() {
+  const A = parseFloat($("abs").value);
+  const eps = parseFloat($("eps").value) || lastEps;
+  const l = parseFloat($("path").value) || 1;
+  const d = parseFloat($("dil").value) || 1;
+  const MW = parseFloat($("mwoff").value) || lastMW;
+
+  if (isNaN(A) || !eps || !MW || eps <= 0 || MW <= 0) {
+    $("cMgmL").innerHTML = "–"; $("cUM").innerHTML = "–"; $("cGL").innerHTML = "–"; $("cRange").innerHTML = "–";
+    R.conc = {};
+    return;
+  }
+  R.conc = { abs: A, eps: eps, path: l, dil: d };
+  const cM = A * d / (eps * l);          // mol/L
+  const mgmL = cM * MW;                  // g/L ≡ mg/mL
+  const uM = cM * 1e6;
+  $("cMgmL").innerHTML = mgmL.toPrecision(4);
+  $("cUM").innerHTML = uM.toPrecision(4);
+  $("cGL").innerHTML = (mgmL / 10).toPrecision(4); // % (g/100 mL)
+  $("cRange").innerHTML = (A >= 0.05 && A <= 1.5) ? "正常" : (A > 1.5 ? "偏高，建议稀释" : (A < 0.05 ? "偏低，信噪比差" : "–"));
+  R.conc.mgmL = +mgmL.toPrecision(4); R.conc.uM = +uM.toPrecision(4); R.conc.pct = +(mgmL / 10).toPrecision(4);
+}
+
+// ---------- ③ 遗传密码拓展：uAA 掺入 ----------
+let lastUaaMw = null;
+function computeUaa() {
+  const warn = $("uaaWarn"), out = $("uaaSeqOut");
+  warn.textContent = ""; out.textContent = "";
+  const ids = ["uaaSite","uaaDelta","uaaNew"];
+  const raw = cleanSeq($("uaaSeq").value);
+  lastUaaMw = null;
+  if (!raw) { ["uaaWt", ...ids].forEach(id => $(id).innerHTML = "–"); R.uaa = {}; return; }
+  let wt = raw;
+  if (detectType(raw) === "dna") wt = dnaToProtein(raw, "atg");
+  const wtMw = molWeight(wt).mw;
+
+  const name = $("uaaName").value.trim() || "uAA";
+  $("uaaTitleOut").textContent = name;
+  $("uaaWt").innerHTML = fmt(wtMw, 2) + '<span class="u"> Da</span>';
+
+  const posList = $("uaaPos").value.split(/[,，;\s]+/).map(s => parseInt(s, 10)).filter(n => !isNaN(n));
+  const mwIn = parseFloat($("uaaMW").value);
+  if (!posList.length || !mwIn || mwIn <= 0) {
+    ids.forEach(id => $(id).innerHTML = "–");
+    R.uaa = {};
+    return;
+  }
+  const bad = posList.filter(p => p < 1 || p > wt.length);
+  if (bad.length) { warn.textContent = "位点超出范围（序列共 " + wt.length + " 个残基）：" + bad.join(", "); ids.forEach(id => $(id).innerHTML = "–"); R.uaa = {}; return; }
+  if (new Set(posList).size !== posList.length) { warn.textContent = "存在重复位点"; R.uaa = {}; return; }
+
+  const uaaRes = ($("uaaMassType").value === "free") ? mwIn - H2O : mwIn;
+  if (uaaRes <= 0) { warn.textContent = "uAA 分子量过小（游离氨基酸质量需大于 H₂O ≈ 18.02 Da）"; ids.forEach(id => $(id).innerHTML = "–"); R.uaa = {}; return; }
+
+  const mode = ($("uaaMode").value === "ins") ? "ins" : "rep";
+  let delta = 0; const sites = []; let newSeq = "";
+  for (let i = 0; i < wt.length; i++) {
+    const p = i + 1;
+    if (posList.includes(p)) {
+      if (mode === "rep") {
+        const oldRes = RES_AVG[wt[i]] !== undefined ? RES_AVG[wt[i]] : 114.5962;
+        delta += uaaRes - oldRes;
+        sites.push(wt[i] + p + "→" + name);
+        newSeq += "[" + name + "]";
+      } else {
+        delta += uaaRes;
+        sites.push("+" + name + "@" + p);
+        newSeq += "[" + name + "]" + wt[i];
+      }
+    } else newSeq += wt[i];
+  }
+  const newMw = wtMw + delta;
+  lastUaaMw = newMw;
+  R.uaa = { wtMw: +wtMw.toFixed(2), sites: sites.join("、"), delta: +delta.toFixed(2), newMw: +newMw.toFixed(2) };
+  $("uaaSite").innerHTML = sites.join("、");
+  $("uaaDelta").innerHTML = (delta >= 0 ? "+" : "−") + fmt(Math.abs(delta), 2) + '<span class="u"> Da</span>';
+  $("uaaNew").innerHTML = fmt(newMw, 2) + '<span class="u"> Da</span>';
+  out.textContent = "修饰后序列（[" + name + "] 标记 uAA 位点）：\n" + newSeq;
+  if (mode === "rep" && posList.some(p => !"ARNDCQEGHILKMFPSTWYV".includes(wt[p-1])))
+    warn.textContent = "注意：所选位点为模糊残基（X/B/Z 等），替换质量按 X 平均值 114.5962 Da 估算。";
+}
+
+["uaaSeq","uaaPos","uaaName","uaaMW"].forEach(id => $(id).addEventListener("input", computeUaa));
+["uaaMode","uaaMassType"].forEach(id => $(id).addEventListener("change", computeUaa));
+$("uaaUseAbove").addEventListener("click", () => { $("uaaSeq").value = $("seq").value; computeUaa(); });
+$("uaaToCalc").addEventListener("click", () => {
+  if (!lastUaaMw) return;
+  $("mwoff").value = lastUaaMw.toFixed(2);
+  $("mwoff").dataset.auto = "0";
+  calcConc();
+});
+
+// 用户手动改 ε/MW 即锁定（不再被序列自动覆盖）
+["eps","mwoff"].forEach(id => {
+  $(id).addEventListener("input", e => { e.target.dataset.auto = "0"; calcConc(); });
+});
+["seq","frame","cys"].forEach(id => $(id).addEventListener("input", compute));
+$("path").addEventListener("input", calcConc);
+$("dil").addEventListener("input", calcConc);
+$("abs").addEventListener("input", calcConc);
+$("exampleBtn").addEventListener("click", () => {
+  $("seq").value = ">human_ubiquitin P0CG48\nMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG";
+  $("abs").value = 0.446;
+  $("path").value = 1; $("dil").value = 1;
+  compute();
+});
+
+// ---------- ④ 剪贴板导出 ----------
+const EXPORT_FIELDS = [
+  { g: "序列 / 消光系数（模块①）" },
+  { k: "seq.type",  l: "序列类型" },
+  { k: "seq.len",   l: "氨基酸残基数" },
+  { k: "seq.mw",    l: "蛋白 MW (Da)" },
+  { k: "seq.eps",   l: "ε280 估算 (M⁻¹cm⁻¹)" },
+  { k: "seq.a01",   l: "A280(0.1%)" },
+  { k: "seq.comp",  l: "Trp/Tyr/Cys 组成" },
+  { g: "A280 浓度测定（模块②）" },
+  { k: "conc.abs",  l: "A280 (实测)" },
+  { k: "conc.eps",  l: "ε280 (计算用)" },
+  { k: "conc.path", l: "光程 (cm)" },
+  { k: "conc.dil",  l: "稀释倍数" },
+  { k: "conc.mgmL", l: "浓度 (mg/mL)" },
+  { k: "conc.uM",   l: "浓度 (µM)" },
+  { k: "conc.pct",  l: "浓度 (% w/v)" },
+  { g: "uAA 修饰（模块③）" },
+  { k: "uaa.wtMw",  l: "WT 蛋白 MW (Da)" },
+  { k: "uaa.sites", l: "uAA 位点" },
+  { k: "uaa.delta", l: "uAA ΔMW (Da)" },
+  { k: "uaa.newMw", l: "uAA 蛋白 MW (Da)" }
+];
+const DEFAULT_EXPORT = ["seq.mw", "seq.eps", "conc.mgmL", "conc.uM"];
+
+(function setupExport() {
+  const box = $("exportChecks");
+  EXPORT_FIELDS.forEach(f => {
+    if (f.g) {
+      const h = document.createElement("div");
+      h.textContent = f.g;
+      h.style.cssText = "font-weight:700; margin:8px 0 2px; font-size:12px; color:var(--muted)";
+      box.appendChild(h);
+      return;
+    }
+    const lab = document.createElement("label");
+    lab.style.cssText = "display:flex; align-items:center; gap:6px; font-weight:400; color:var(--ink); margin:0";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.dataset.k = f.k; cb.checked = DEFAULT_EXPORT.indexOf(f.k) !== -1;
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(f.l));
+    box.appendChild(lab);
+  });
+  $("checkAll").addEventListener("click", () => { box.querySelectorAll("input").forEach(cb => cb.checked = true); refreshExport(); });
+  $("checkNone").addEventListener("click", () => { box.querySelectorAll("input").forEach(cb => cb.checked = false); refreshExport(); });
+  ["exportFmt","exportNote"].forEach(id => $(id).addEventListener("change", refreshExport));
+})();
+
+function buildExportRows() {
+  const rows = [];
+  $("exportChecks").querySelectorAll("input:checked").forEach(cb => {
+    const v = cb.dataset.k.split(".").reduce((o, k) => (o ? o[k] : undefined), R);
+    if (v !== undefined && v !== null && v !== "") rows.push([EXPORT_FIELDS.find(f => f.k === cb.dataset.k).l, String(v)]);
+  });
+  return rows;
+}
+function refreshExport() {
+  const rows = buildExportRows();
+  const fmt = $("exportFmt").value;
+  let text = "";
+  if (rows.length) {
+    if (fmt === "json") {
+      const o = {}; rows.forEach(r => o[r[0]] = r[1]);
+      text = JSON.stringify(o, null, 2);
+    } else if (fmt === "tsv") {
+      text = rows.map(r => r.join("\t")).join("\n");
+    } else {
+      text = rows.map(r => r[0] + ": " + r[1]).join("\n");
+    }
+    if ($("exportNote").value === "1") text = "# 蛋白质浓度计算工作台 · " + new Date().toLocaleString("zh-CN") + "\n" + text;
+  }
+  $("exportPreview").value = text;
+  return text;
+}
+$("copyBtn").addEventListener("click", async () => {
+  const text = refreshExport();
+  const st = $("copyStatus");
+  if (!text) { st.textContent = "没有可复制的内容（请先填写左侧数据）"; return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    st.textContent = "已复制 " + text.split("\n").length + " 行到剪贴板";
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    st.textContent = ok ? "已复制到剪贴板" : "复制失败，请从预览框手动复制";
+  }
+  setTimeout(() => { st.textContent = ""; }, 3000);
+});
+// 任何输入变化后自动刷新导出预览（延迟到当前事件处理完，保证读到最新值）
+["input", "change", "click"].forEach(ev =>
+  document.addEventListener(ev, () => setTimeout(refreshExport, 0)));
+
+// ---------- 一键清除 ----------
+function clearAll() {
+  ["seq", "uaaSeq"].forEach(id => { $(id).value = ""; });
+  ["abs", "uaaPos", "uaaName", "uaaMW"].forEach(id => { $(id).value = ""; });
+  // 解除 ε / MW 的手动锁定，恢复随序列自动填充
+  ["eps", "mwoff"].forEach(id => { $(id).value = ""; $(id).dataset.auto = "1"; });
+  $("path").value = "1"; $("dil").value = "1";
+  lastMW = lastEps = lastUaaMw = null;
+  R.seq = {}; R.conc = {}; R.uaa = {};
+  $("copyStatus").textContent = "";
+  compute();          // 清空模块①②并重算
+  computeUaa();       // 清空模块③
+  refreshExport();    // 清空导出预览
+}
+$("clearAllBtn").addEventListener("click", clearAll);
+
+compute();
+refreshExport();
+</script>
+</body>
+</html>
