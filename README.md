@@ -1,6 +1,6 @@
 # 蛋白质浓度计算工作台
 
-在线访问（GitHub Pages）：<https://millerzhuuu.github.io/protein-calculator/>
+在线访问（GitHub Pages）：<https://millerzhuuu.github.io/Protein-Calculator/>
 
 单文件 HTML 工具（支持序列计算分子量与 ε280 消光系数、A280 定量、非天然氨基酸 uAA 掺入与结果导出），所有计算在浏览器本地完成，序列不会上传。
 
