@@ -12,7 +12,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Liberation Sans", Arimo, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
          background: var(--bg); color: var(--ink); line-height: 1.5; padding: 24px; }
-  .wrap { max-width: 980px; margin: 0 auto; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
   h1 { font-size: 22px; margin-bottom: 4px; }
   .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -46,6 +46,56 @@
   .btn:hover { filter: brightness(1.1); }
   .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); font-weight: 400; padding: 6px 12px; }
   .composition { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .tabs { display: flex; gap: 8px; margin: 0 0 16px; border-bottom: 2px solid var(--panel); padding-bottom: 8px; flex-wrap: wrap; }
+  .tab-btn { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px;
+             padding: 6px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab-panel.hidden { display: none; }
+  .btn.sm { padding: 4px 10px; font-size: 12px; }
+  .btn.danger { color: #a33a1f; border-color: #d9a79a; }
+  .btn.danger:hover { background: #fff3f0; }
+  .batch-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .batch-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .batch-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; margin: 0 0 0 6px; cursor: pointer; }
+  .batch-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .batch-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 820px; }
+  .batch-table th, .batch-table td { border-bottom: 1px solid var(--panel); border-right: 1px solid var(--panel); padding: 6px 7px; text-align: left; vertical-align: middle; }
+  .batch-table th:last-child, .batch-table td:last-child { border-right: none; }
+  .batch-table thead th { background: var(--panel); color: var(--ink); font-size: 11.5px; font-weight: 700; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+  .batch-table tbody tr:last-child td { border-bottom: none; }
+  .batch-table tbody tr:hover td { background: #f8f7f1; }
+  .batch-table td.idx-cell { color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; width: 32px; font-size: 11.5px; }
+  .batch-table input[type="text"], .batch-table input[type="number"] {
+    padding: 4px 6px; font-size: 12.5px; border-radius: 4px; background: var(--bg); min-width: 62px; }
+  .batch-table input.col-name { min-width: 105px; }
+  .batch-table input.col-seq { min-width: 155px; }
+  .batch-table input.col-val { min-width: 74px; }
+  .batch-table input.col-num { width: 64px; min-width: 56px; }
+  .batch-table input.col-ov { width: 78px; min-width: 68px; }
+  .batch-table th.out-head { background: #e2e8ee; }
+  .batch-table td.out-cell { background: #f7f9fb; font-family: ui-monospace, "SF Mono", Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .batch-table tbody tr:hover td.out-cell { background: #eef3f8; }
+  .batch-table td.out-main { background: #eaf2fa; color: #023a6e; font-weight: 700; }
+  .batch-table tbody tr:hover td.out-main { background: #dceaf7; }
+  .batch-table td.act-cell { white-space: nowrap; text-align: center; width: 66px; }
+  .batch-table .col-opt { display: none; }
+  .batch-table.show-ov .col-opt { display: table-cell; }
+  .batch-table.hide-pd .col-pd { display: none; }
+  .batch-table.mode-a280 .col-pred { display: none; }
+  .batch-table.mode-mgml .col-res-mgml { display: none; }
+  .batch-table.mode-um .col-res-um { display: none; }
+  .mini-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-left: 4px; vertical-align: middle; font-family: sans-serif; }
+  .mini-badge.dna { background: #E9ED4C; color: var(--ink); }
+  .mini-badge.aa { background: #FD9BED; color: var(--ink); }
+  .mini-badge.mw { background: #dceaf7; color: #023a6e; }
+  .st-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; font-family: sans-serif; white-space: nowrap; }
+  .st-ok { background: #e6f2d8; color: #3c5f10; }
+  .st-warn { background: #fff0d6; color: #8f4f00; }
+  .st-err { background: #ffd6cf; color: #a33a1f; }
+  .st-muted { background: var(--panel); color: var(--muted); }
+  .msg-ok { color: #3c5f10; }
+  .msg-err { color: #a33a1f; }
   footer { margin-top: 18px; font-size: 11px; color: var(--muted); }
 </style>
 </head>
@@ -59,6 +109,12 @@
     <button class="btn ghost" id="clearAllBtn" title="清空所有输入与结果">一键清除</button>
   </div>
 
+  <div class="tabs" role="tablist" aria-label="工作台模式切换">
+    <button type="button" class="tab-btn active" id="tabSingle" role="tab" aria-selected="true">单样品工作台</button>
+    <button type="button" class="tab-btn" id="tabBatch" role="tab" aria-selected="false">批量计算（多蛋白 / 浓度）</button>
+  </div>
+
+  <div id="panelSingle" class="tab-panel">
   <div class="grid">
     <!-- 左：序列与消光系数 -->
     <div class="card">
@@ -217,8 +273,131 @@
       </div>
     </div>
   </div>
+  </div>
 
-  <footer>ε 为序列估算值（Edelhoch 法），关键样品建议实测校准；详见 README。</footer>
+  <div id="panelBatch" class="tab-panel hidden">
+    <!-- A：批量参数与快速导入 -->
+    <div class="card">
+      <h2>① 批量参数与快速导入</h2>
+      <div class="row">
+        <div style="flex:1.4; min-width:190px">
+          <label for="batchMode">批量计算模式</label>
+          <select id="batchMode">
+            <option value="a280">由 A280 算浓度（mg/mL 与 µM）</option>
+            <option value="mgml">由 mg/mL 算 µM 与理论 A280</option>
+            <option value="um">由 µM 算 mg/mL 与理论 A280</option>
+          </select>
+        </div>
+        <div style="flex:1.3; min-width:180px">
+          <label for="batchFrame">DNA 翻译起点（仅 DNA 有效）</label>
+          <select id="batchFrame">
+            <option value="atg">从第一个 ATG 到终止密码子</option>
+            <option value="atg-long">从第一个 ATG 翻译到底（忽略终止）</option>
+            <option value="f1">整个序列按读码框 1 翻译</option>
+          </select>
+        </div>
+        <div style="flex:1.3; min-width:180px">
+          <label for="batchCys">半胱氨酸状态（影响 ε280）</label>
+          <select id="batchCys">
+            <option value="red">全部还原（游离 –SH，不贡献 ε）</option>
+            <option value="ox">全部形成二硫键（按 Cys 对计数）</option>
+          </select>
+        </div>
+        <div id="batchDefaultPathWrap" style="flex:0.7; min-width:95px">
+          <label for="batchDefaultPath">默认光程 l (cm)</label>
+          <input type="number" id="batchDefaultPath" step="any" min="0" value="1">
+        </div>
+        <div id="batchDefaultDilWrap" style="flex:0.7; min-width:95px">
+          <label for="batchDefaultDil">默认稀释 d</label>
+          <input type="number" id="batchDefaultDil" step="any" min="0" value="1">
+        </div>
+      </div>
+
+      <label for="batchPaste">批量粘贴（支持 Excel/TSV、CSV、空格分隔表格或 Multi-FASTA；完全本地解析不上传）</label>
+      <textarea id="batchPaste" spellcheck="false" style="min-height:110px" placeholder="示例 1（TSV / CSV，可直接从 Excel 复制粘贴，表头自动识别）：&#10;名称&#9;序列&#9;A280&#9;光程&#9;稀释倍数&#10;Human_Ubiquitin&#9;MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG&#9;0.446&#9;1&#9;1&#10;BSA&#9;66430&#9;1.0   （第二列填纯数字时自动识别为 MW Da）&#10;&#10;示例 2（Multi-FASTA，仅识别显式标注的数值如 A280=0.45 或 | 0.45）：&#10;&gt;Sample1 | 0.45&#10;MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG"></textarea>
+      <input type="file" id="batchFileInput" accept=".csv,.tsv,.txt,.fasta,.fa" style="display:none">
+
+      <div class="batch-toolbar" style="margin-top:10px; margin-bottom:0">
+        <button type="button" class="btn" id="batchImportAppendBtn">解析并追加</button>
+        <button type="button" class="btn ghost" id="batchImportReplaceBtn">解析并替换</button>
+        <button type="button" class="btn ghost" id="batchFileBtn">导入本地文件</button>
+        <button type="button" class="btn ghost" id="batchExampleBtn">载入批量示例</button>
+        <button type="button" class="btn ghost" id="batchFromSingleBtn">从单样品①②加入</button>
+      </div>
+      <div class="hint" id="batchImportMsg"></div>
+    </div>
+
+    <!-- B：批量编辑与结果表 -->
+    <div class="card" style="margin-top:16px">
+      <h2>② 批量蛋白与浓度表</h2>
+      <div class="batch-summary">
+        <div class="kpi"><div class="k">总条目数</div><div class="v" id="batchStatTotal">0</div></div>
+        <div class="kpi conc"><div class="k">已完成计算</div><div class="v" id="batchStatValid">0</div></div>
+        <div class="kpi"><div class="k">警告 / 错误</div><div class="v" id="batchStatWarn">0</div></div>
+      </div>
+
+      <div class="batch-toolbar">
+        <button type="button" class="btn ghost sm" id="batchAddRowBtn">+ 添加一行</button>
+        <button type="button" class="btn ghost sm" id="batchAdd5Btn">+ 添加 5 行</button>
+        <button type="button" class="btn ghost sm" id="batchFillDownBtn" title="将空白的序列/MW/ε280 覆盖沿用上一行，适合同一种蛋白多个组分或复测">空序列沿用上一行</button>
+        <label class="batch-check"><input type="checkbox" id="batchShowOverride"> 显示 ε280 / MW 覆盖列</label>
+        <button type="button" class="btn ghost sm danger" id="batchClearBtn" style="margin-left:auto">清空表格</button>
+      </div>
+
+      <div class="batch-table-wrap">
+        <table class="batch-table mode-a280" id="batchTable">
+          <thead id="batchHead">
+            <tr>
+              <th style="width:32px; text-align:center">#</th>
+              <th>名称</th>
+              <th>序列 (AA / DNA)</th>
+              <th id="batchValHead">A280</th>
+              <th class="col-pd">光程 l</th>
+              <th class="col-pd">稀释 d</th>
+              <th class="col-opt">ε280 覆盖</th>
+              <th class="col-opt">MW 覆盖</th>
+              <th class="out-head">长度/类型</th>
+              <th class="out-head">MW (Da)</th>
+              <th class="out-head">ε280</th>
+              <th class="out-head">A280(0.1%)</th>
+              <th class="out-head col-res-mgml">浓度 (mg/mL)</th>
+              <th class="out-head col-res-um">摩尔浓度 (µM)</th>
+              <th class="out-head">%(w/v)</th>
+              <th class="out-head col-pred">理论 A280 (1 cm)</th>
+              <th class="out-head">状态</th>
+              <th style="text-align:center; width:66px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="batchBody"></tbody>
+        </table>
+      </div>
+      <div class="hint">提示：修改表格任意单元格会实时重算并保持光标位置；点 <code>↗</code> 可将该行载入单样品工作台（①②）进行精细分析或 uAA 计算。</div>
+    </div>
+
+    <!-- C：批量结果导出 -->
+    <div class="card" style="margin-top:16px">
+      <h2>③ 批量结果导出</h2>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:0 0 240px; min-width:190px">
+          <label for="batchExportFmt">导出格式</label>
+          <select id="batchExportFmt">
+            <option value="tsv">TSV（可直接贴入 Excel）</option>
+            <option value="csv">CSV（Excel 兼容 UTF-8 BOM）</option>
+            <option value="json">JSON</option>
+          </select>
+        </div>
+        <div style="flex:1; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+          <button type="button" class="btn" id="batchCopyBtn">复制全部结果</button>
+          <button type="button" class="btn ghost" id="batchDownloadCsvBtn">下载 CSV</button>
+          <button type="button" class="btn ghost" id="batchDownloadTsvBtn">下载 TSV</button>
+          <span class="hint" id="batchExportStatus" style="margin-top:0"></span>
+        </div>
+      </div>
+      <textarea id="batchExportPreview" readonly spellcheck="false" style="min-height:130px; margin-top:10px; background:#fff" placeholder="填写或导入批量数据后在此预览导出结果"></textarea>
+    </div>
+  </div>
+
+  <footer>ε 为序列估算值（Edelhoch 法），关键样品建议实测校准；所有单样品与批量计算均在浏览器本地完成，详见 README。</footer>
 </div>
 
 <script>
@@ -577,10 +756,802 @@ function clearAll() {
   computeUaa();       // 清空模块③
   refreshExport();    // 清空导出预览
 }
-$("clearAllBtn").addEventListener("click", clearAll);
+function switchTab(mode) {
+  const isBatch = mode === "batch";
+  $("tabSingle").classList.toggle("active", !isBatch);
+  $("tabBatch").classList.toggle("active", isBatch);
+  $("tabSingle").setAttribute("aria-selected", String(!isBatch));
+  $("tabBatch").setAttribute("aria-selected", String(isBatch));
+  $("panelSingle").classList.toggle("hidden", isBatch);
+  $("panelBatch").classList.toggle("hidden", !isBatch);
+}
+$("tabSingle").addEventListener("click", () => switchTab("single"));
+$("tabBatch").addEventListener("click", () => switchTab("batch"));
+
+$("clearAllBtn").addEventListener("click", () => {
+  if (!$("panelBatch").classList.contains("hidden")) clearBatch();
+  else clearAll();
+});
+
+// ---------- 批量计算工作台 ----------
+let batchSeqId = 1;
+let batchRows = [];
+
+function createEmptyBatchRow(overrides) {
+  return Object.assign({
+    id: batchSeqId++,
+    name: "",
+    seq: "",
+    val: "",
+    path: "",
+    dil: "",
+    epsOver: "",
+    mwOver: ""
+  }, overrides || {});
+}
+
+function getBatchMode() { return $("batchMode").value || "a280"; }
+
+function resolveBatchSeq(raw, frameMode, cysMode) {
+  const s = cleanSeq(raw);
+  if (!s) {
+    return { hasSeq: false, type: "", protein: "", len: 0, mw: null, eps: null, nW: 0, nY: 0, nC: 0, unknown: 0, seqErr: "" };
+  }
+  let type = detectType(s);
+  if (type === "amb") type = /[^ACGTUN]/.test(s) ? "aa" : "dna";
+  let protein = s;
+  if (type === "dna") {
+    protein = dnaToProtein(s, frameMode);
+    if (!protein.length) {
+      return { hasSeq: true, type: "dna", protein: "", len: 0, mw: null, eps: null, nW: 0, nY: 0, nC: 0, unknown: 0, seqErr: "DNA 未找到可读框" };
+    }
+  }
+  const { mw, unknown } = molWeight(protein);
+  const { eps, nW, nY, nC } = eps280(protein, cysMode === "ox");
+  return { hasSeq: true, type, protein, len: protein.length, mw, eps, nW, nY, nC, unknown, seqErr: "" };
+}
+
+function parseOptionalPosNumber(str) {
+  if (str === null || str === undefined) return NaN;
+  const t = String(str).trim();
+  if (!t) return NaN;
+  const n = Number(t);
+  return isFinite(n) ? n : NaN;
+}
+
+function computeBatchRow(row) {
+  const mode = getBatchMode();
+  const frameMode = $("batchFrame").value || "atg";
+  const cysMode = $("batchCys").value || "red";
+  const defPathRaw = parseOptionalPosNumber($("batchDefaultPath").value);
+  const defDilRaw = parseOptionalPosNumber($("batchDefaultDil").value);
+  const defPath = (!isNaN(defPathRaw) && defPathRaw > 0) ? defPathRaw : 1;
+  const defDil = (!isNaN(defDilRaw) && defDilRaw > 0) ? defDilRaw : 1;
+
+  const seqInfo = resolveBatchSeq(row.seq, frameMode, cysMode);
+  const mwOverNum = parseOptionalPosNumber(row.mwOver);
+  const epsOverNum = parseOptionalPosNumber(row.epsOver);
+  const hasMwOver = String(row.mwOver || "").trim() !== "";
+  const hasEpsOver = String(row.epsOver || "").trim() !== "";
+  const valStr = String(row.val || "").trim();
+  const valNum = parseOptionalPosNumber(valStr);
+  const pathStr = String(row.path || "").trim();
+  const dilStr = String(row.dil || "").trim();
+  const effPath = pathStr !== "" ? parseOptionalPosNumber(pathStr) : defPath;
+  const effDil = dilStr !== "" ? parseOptionalPosNumber(dilStr) : defDil;
+
+  const effMw = (hasMwOver && !isNaN(mwOverNum) && mwOverNum > 0) ? mwOverNum : seqInfo.mw;
+  const effEps = (hasEpsOver && !isNaN(epsOverNum) && epsOverNum > 0) ? epsOverNum : seqInfo.eps;
+  const a01 = (effEps !== null && effEps > 0 && effMw !== null && effMw > 0) ? (effEps / effMw) : null;
+
+  const isBlank = !String(row.name || "").trim() && !seqInfo.hasSeq && !valStr && !hasMwOver && !hasEpsOver;
+  const out = {
+    mode, seqInfo, effMw, effEps, a01, effPath, effDil,
+    mwOverridden: hasMwOver && !isNaN(mwOverNum) && mwOverNum > 0,
+    epsOverridden: hasEpsOver && !isNaN(epsOverNum) && epsOverNum > 0,
+    mgmL: null, uM: null, pct: null, predA280: null,
+    status: "待输入", statusClass: "st-muted", valid: false, warn: false, err: false, isBlank
+  };
+
+  if (isBlank) return out;
+
+  const errs = [];
+  const warns = [];
+
+  if (seqInfo.seqErr && !(out.mwOverridden && (mode !== "a280" || out.epsOverridden))) {
+    errs.push(seqInfo.seqErr);
+  }
+  if (hasMwOver && (isNaN(mwOverNum) || mwOverNum <= 0)) errs.push("MW 覆盖值无效");
+  if (hasEpsOver && (isNaN(epsOverNum) || epsOverNum <= 0)) errs.push("ε280 覆盖值无效");
+
+  if (valStr !== "" && (isNaN(valNum) || valNum < 0)) {
+    errs.push("输入数值无效");
+  }
+
+  if (mode === "a280") {
+    if (pathStr !== "" && (isNaN(effPath) || effPath <= 0)) errs.push("光程须 > 0");
+    if (dilStr !== "" && (isNaN(effDil) || effDil <= 0)) errs.push("稀释倍数须 > 0");
+    if (seqInfo.hasSeq && !seqInfo.seqErr && seqInfo.nW === 0 && seqInfo.nY === 0 && seqInfo.nC < 2 && !out.epsOverridden) {
+      warns.push("无 Trp/Tyr");
+    }
+    if (errs.length) {
+      out.status = errs.join("；"); out.statusClass = "st-err"; out.err = true;
+      return out;
+    }
+    if (valStr === "") {
+      out.status = (effMw !== null && effEps !== null) ? "缺 A280" : "待补序列/数值";
+      out.statusClass = "st-muted";
+      return out;
+    }
+    if (effEps === null || effEps <= 0) {
+      out.status = seqInfo.hasSeq ? "ε280=0 无法定量" : "缺序列或 ε280";
+      out.statusClass = "st-err"; out.err = true;
+      return out;
+    }
+    if (effMw === null || effMw <= 0) {
+      out.status = "缺序列或 MW";
+      out.statusClass = "st-err"; out.err = true;
+      return out;
+    }
+    const cM = valNum * effDil / (effEps * effPath);
+    out.mgmL = cM * effMw;
+    out.uM = cM * 1e6;
+    out.pct = out.mgmL / 10;
+    out.valid = true;
+    if (valNum > 1.5) warns.push("A280 偏高(>1.5)");
+    else if (valNum > 0 && valNum < 0.05) warns.push("A280 偏低(<0.05)");
+    if (seqInfo.unknown > 0) warns.push(seqInfo.unknown + " 个未知残基");
+  } else {
+    // mgml 或 um 模式
+    if (errs.length) {
+      out.status = errs.join("；"); out.statusClass = "st-err"; out.err = true;
+      return out;
+    }
+    if (valStr === "") {
+      out.status = effMw !== null ? (mode === "mgml" ? "缺 mg/mL" : "缺 µM") : "待补序列/MW";
+      out.statusClass = "st-muted";
+      return out;
+    }
+    if (effMw === null || effMw <= 0) {
+      out.status = "缺序列或 MW";
+      out.statusClass = "st-err"; out.err = true;
+      return out;
+    }
+    let cM;
+    if (mode === "mgml") {
+      out.mgmL = valNum;
+      cM = valNum / effMw;
+      out.uM = cM * 1e6;
+    } else {
+      out.uM = valNum;
+      cM = valNum * 1e-6;
+      out.mgmL = cM * effMw;
+    }
+    out.pct = out.mgmL / 10;
+    out.predA280 = (effEps !== null && effEps > 0) ? (cM * effEps) : null;
+    out.valid = true;
+    if (effEps === null || effEps <= 0) warns.push("无 ε280(无理论 A280)");
+    else if (out.predA280 > 1.5) warns.push("理论 A280 >1.5");
+    if (seqInfo.unknown > 0) warns.push(seqInfo.unknown + " 个未知残基");
+  }
+
+  if (warns.length) {
+    out.status = warns.join("；");
+    out.statusClass = "st-warn";
+    out.warn = true;
+  } else {
+    out.status = "正常";
+    out.statusClass = "st-ok";
+  }
+  return out;
+}
+
+function fmtSig(x, sig) {
+  if (x === null || x === undefined || isNaN(x)) return "–";
+  if (x === 0) return "0";
+  return Number(x.toPrecision(sig)).toString();
+}
+
+function fmtBatchNum(x, dec) {
+  if (x === null || x === undefined || isNaN(x)) return "–";
+  return x.toFixed(dec);
+}
+
+function updateBatchTableHeaderAndClasses() {
+  const mode = getBatchMode();
+  const table = $("batchTable");
+  table.classList.remove("mode-a280", "mode-mgml", "mode-um");
+  table.classList.add("mode-" + mode);
+  table.classList.toggle("hide-pd", mode !== "a280");
+  table.classList.toggle("show-ov", $("batchShowOverride").checked);
+
+  $("batchDefaultPathWrap").style.display = mode === "a280" ? "" : "none";
+  $("batchDefaultDilWrap").style.display = mode === "a280" ? "" : "none";
+
+  $("batchValHead").textContent = mode === "a280" ? "A280" : (mode === "mgml" ? "浓度 (mg/mL)" : "浓度 (µM)");
+  const pastePh = {
+    a280: "示例 1（TSV / CSV，可直接从 Excel 复制粘贴，表头自动识别）：\n名称\t序列\tA280\t光程\t稀释倍数\nHuman_Ubiquitin\tMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG\t0.446\t1\t1\nBSA\t66430\t1.0   （第二列填纯数字时自动识别为 MW Da）\n\n示例 2（Multi-FASTA，仅识别显式标注的数值如 A280=0.45 或 | 0.45）：\n>Sample1 | 0.45\nMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG",
+    mgml: "示例 1（TSV / CSV，可直接从 Excel 复制粘贴，表头自动识别）：\n名称\t序列\tmg/mL\nHuman_Ubiquitin\tMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG\t2.56\nBSA\t66430\t1.0   （第二列填纯数字时自动识别为 MW Da）\n\n示例 2（2 列「名称 + mg/mL」可直接配合「空序列沿用上一行」使用）：\nF1\t0.45",
+    um: "示例 1（TSV / CSV，可直接从 Excel 复制粘贴，表头自动识别）：\n名称\t序列\tµM\nHuman_Ubiquitin\tMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG\t300\nBSA\t66430\t15   （第二列填纯数字时自动识别为 MW Da）\n\n示例 2（2 列「名称 + µM」可直接配合「空序列沿用上一行」使用）：\nF1\t25"
+  };
+  $("batchPaste").placeholder = pastePh[mode] || pastePh.a280;
+}
+
+function updateBatchRowDOM(tr, row, idx) {
+  const res = computeBatchRow(row);
+  if (idx !== undefined) {
+    const idxCell = tr.querySelector(".idx-cell");
+    if (idxCell) idxCell.textContent = String(idx + 1);
+  }
+  const lenCell = tr.querySelector("[data-out='len']");
+  if (res.seqInfo.hasSeq && res.seqInfo.len > 0) {
+    const badgeCls = res.seqInfo.type === "dna" ? "dna" : "aa";
+    const badgeTxt = res.seqInfo.type === "dna" ? "DNA" : "AA";
+    lenCell.innerHTML = res.seqInfo.len + '<span class="mini-badge ' + badgeCls + '">' + badgeTxt + "</span>";
+  } else if (res.mwOverridden) {
+    lenCell.innerHTML = '–<span class="mini-badge mw">MW</span>';
+  } else {
+    lenCell.textContent = "–";
+  }
+
+  tr.querySelector("[data-out='mw']").textContent = res.effMw !== null ? fmt(res.effMw, 2) + (res.mwOverridden ? "*" : "") : "–";
+  tr.querySelector("[data-out='eps']").textContent = res.effEps !== null ? fmt(res.effEps, 0) + (res.epsOverridden ? "*" : "") : "–";
+  tr.querySelector("[data-out='a01']").textContent = res.a01 !== null ? res.a01.toFixed(3) : "–";
+  tr.querySelector("[data-out='mgml']").textContent = res.mgmL !== null ? res.mgmL.toPrecision(4) : "–";
+  tr.querySelector("[data-out='um']").textContent = res.uM !== null ? res.uM.toPrecision(4) : "–";
+  tr.querySelector("[data-out='pct']").textContent = res.pct !== null ? res.pct.toPrecision(4) : "–";
+  tr.querySelector("[data-out='pred']").textContent = res.predA280 !== null ? res.predA280.toPrecision(4) : "–";
+
+  const stCell = tr.querySelector("[data-out='status']");
+  stCell.innerHTML = "";
+  const pill = document.createElement("span");
+  pill.className = "st-pill " + res.statusClass;
+  pill.textContent = res.status;
+  stCell.appendChild(pill);
+}
+
+function makeBatchCellInput(row, field, type, cls, placeholder, tr) {
+  const inp = document.createElement("input");
+  inp.type = type;
+  inp.className = cls;
+  inp.value = row[field];
+  inp.placeholder = placeholder || "";
+  inp.spellcheck = false;
+  if (type === "number") { inp.step = "any"; inp.min = "0"; }
+  inp.addEventListener("input", () => {
+    row[field] = inp.value;
+    updateBatchRowDOM(tr, row);
+    refreshBatchSummaryAndExport();
+  });
+  return inp;
+}
+
+function buildBatchRowElement(row, idx) {
+  const tr = document.createElement("tr");
+  tr.dataset.id = String(row.id);
+
+  const tdIdx = document.createElement("td");
+  tdIdx.className = "idx-cell";
+  tdIdx.textContent = String(idx + 1);
+  tr.appendChild(tdIdx);
+
+  const addInputTd = (field, type, cls, placeholder, tdClass) => {
+    const td = document.createElement("td");
+    if (tdClass) td.className = tdClass;
+    td.appendChild(makeBatchCellInput(row, field, type, cls, placeholder, tr));
+    tr.appendChild(td);
+  };
+
+  addInputTd("name", "text", "col-name", "样品名");
+  addInputTd("seq", "text", "col-seq", "粘贴 AA / DNA");
+  addInputTd("val", "number", "col-val", "数值");
+  addInputTd("path", "number", "col-num", "默认", "col-pd");
+  addInputTd("dil", "number", "col-num", "默认", "col-pd");
+  addInputTd("epsOver", "number", "col-ov", "自动", "col-opt");
+  addInputTd("mwOver", "number", "col-ov", "自动", "col-opt");
+
+  const addOutTd = (key, extraCls) => {
+    const td = document.createElement("td");
+    td.className = "out-cell" + (extraCls ? " " + extraCls : "");
+    td.dataset.out = key;
+    tr.appendChild(td);
+  };
+  addOutTd("len");
+  addOutTd("mw");
+  addOutTd("eps");
+  addOutTd("a01");
+  addOutTd("mgml", "col-res-mgml out-main");
+  addOutTd("um", "col-res-um out-main");
+  addOutTd("pct");
+  addOutTd("pred", "out-main col-pred");
+  addOutTd("status");
+
+  const tdAct = document.createElement("td");
+  tdAct.className = "act-cell";
+  const btnLoad = document.createElement("button");
+  btnLoad.type = "button";
+  btnLoad.className = "btn ghost sm";
+  btnLoad.title = "载入到单样品工作台 ①②";
+  btnLoad.textContent = "↗";
+  btnLoad.addEventListener("click", () => loadBatchRowToSingle(row));
+
+  const btnDel = document.createElement("button");
+  btnDel.type = "button";
+  btnDel.className = "btn ghost sm danger";
+  btnDel.title = "删除此行";
+  btnDel.textContent = "×";
+  btnDel.style.marginLeft = "4px";
+  btnDel.addEventListener("click", () => {
+    batchRows = batchRows.filter(r => r.id !== row.id);
+    if (!batchRows.length) batchRows.push(createEmptyBatchRow());
+    renderBatchTable();
+  });
+
+  tdAct.appendChild(btnLoad);
+  tdAct.appendChild(btnDel);
+  tr.appendChild(tdAct);
+
+  updateBatchRowDOM(tr, row, idx);
+  return tr;
+}
+
+function renderBatchTable() {
+  updateBatchTableHeaderAndClasses();
+  const body = $("batchBody");
+  body.innerHTML = "";
+  batchRows.forEach((row, idx) => body.appendChild(buildBatchRowElement(row, idx)));
+  refreshBatchSummaryAndExport();
+}
+
+function recomputeAllBatchDOM() {
+  updateBatchTableHeaderAndClasses();
+  const body = $("batchBody");
+  const trs = body.querySelectorAll("tr");
+  batchRows.forEach((row, idx) => {
+    if (trs[idx]) updateBatchRowDOM(trs[idx], row, idx);
+  });
+  refreshBatchSummaryAndExport();
+}
+
+function buildBatchExportDataset() {
+  const mode = getBatchMode();
+  let headers;
+  if (mode === "a280") {
+    headers = ["名称", "序列类型", "氨基酸数", "MW(Da)", "ε280(M⁻¹cm⁻¹)", "A280(0.1%)", "A280", "光程(cm)", "稀释倍数", "浓度(mg/mL)", "摩尔浓度(µM)", "浓度(% w/v)", "状态"];
+  } else if (mode === "mgml") {
+    headers = ["名称", "序列类型", "氨基酸数", "MW(Da)", "ε280(M⁻¹cm⁻¹)", "A280(0.1%)", "输入浓度(mg/mL)", "摩尔浓度(µM)", "浓度(% w/v)", "理论A280(1cm)", "状态"];
+  } else {
+    headers = ["名称", "序列类型", "氨基酸数", "MW(Da)", "ε280(M⁻¹cm⁻¹)", "A280(0.1%)", "输入浓度(µM)", "质量浓度(mg/mL)", "浓度(% w/v)", "理论A280(1cm)", "状态"];
+  }
+  const records = [];
+  batchRows.forEach((row, idx) => {
+    const res = computeBatchRow(row);
+    if (res.isBlank) return;
+    const name = String(row.name || "").trim() || ("Sample_" + (idx + 1));
+    const typeLabel = res.seqInfo.hasSeq ? (res.seqInfo.type === "dna" ? "DNA→AA" : "AA") : (res.mwOverridden ? "仅MW" : "");
+    const lenVal = res.seqInfo.len > 0 ? String(res.seqInfo.len) : "";
+    const mwVal = res.effMw !== null ? res.effMw.toFixed(2) : "";
+    const epsVal = res.effEps !== null ? res.effEps.toFixed(0) : "";
+    const a01Val = res.a01 !== null ? res.a01.toFixed(3) : "";
+    const mgmlVal = res.mgmL !== null ? fmtSig(res.mgmL, 4) : "";
+    const umVal = res.uM !== null ? fmtSig(res.uM, 4) : "";
+    const pctVal = res.pct !== null ? fmtSig(res.pct, 4) : "";
+    const predVal = res.predA280 !== null ? fmtSig(res.predA280, 4) : "";
+    const inputVal = String(row.val || "").trim();
+    if (mode === "a280") {
+      records.push([name, typeLabel, lenVal, mwVal, epsVal, a01Val, inputVal, String(res.effPath), String(res.effDil), mgmlVal, umVal, pctVal, res.status]);
+    } else if (mode === "mgml") {
+      records.push([name, typeLabel, lenVal, mwVal, epsVal, a01Val, inputVal, umVal, pctVal, predVal, res.status]);
+    } else {
+      records.push([name, typeLabel, lenVal, mwVal, epsVal, a01Val, inputVal, mgmlVal, pctVal, predVal, res.status]);
+    }
+  });
+  return { headers, records };
+}
+
+function escapeCsvCell(v) {
+  const s = String(v === null || v === undefined ? "" : v);
+  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function formatBatchExport(fmtType) {
+  const { headers, records } = buildBatchExportDataset();
+  if (!records.length) return "";
+  if (fmtType === "json") {
+    const arr = records.map(cols => {
+      const obj = {};
+      headers.forEach((h, i) => { obj[h] = cols[i]; });
+      return obj;
+    });
+    return JSON.stringify(arr, null, 2);
+  }
+  if (fmtType === "csv") {
+    return [headers, ...records].map(cols => cols.map(escapeCsvCell).join(",")).join("\n");
+  }
+  return [headers, ...records].map(cols => cols.map(c => String(c).replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+}
+
+function refreshBatchSummaryAndExport() {
+  let total = 0, valid = 0, warn = 0;
+  batchRows.forEach(row => {
+    const res = computeBatchRow(row);
+    if (res.isBlank) return;
+    total++;
+    if (res.valid) valid++;
+    if (res.warn || res.err) warn++;
+  });
+  $("batchStatTotal").textContent = String(total);
+  $("batchStatValid").textContent = String(valid);
+  $("batchStatWarn").textContent = String(warn);
+  $("batchExportPreview").value = formatBatchExport($("batchExportFmt").value);
+}
+
+function loadBatchRowToSingle(row) {
+  const mode = getBatchMode();
+  const res = computeBatchRow(row);
+  $("seq").value = row.seq || "";
+  $("frame").value = $("batchFrame").value;
+  $("cys").value = $("batchCys").value;
+
+  if (row.epsOver && !isNaN(Number(row.epsOver)) && Number(row.epsOver) > 0) {
+    $("eps").value = row.epsOver;
+    $("eps").dataset.auto = "0";
+  } else {
+    $("eps").value = "";
+    $("eps").dataset.auto = "1";
+  }
+  if (row.mwOver && !isNaN(Number(row.mwOver)) && Number(row.mwOver) > 0) {
+    $("mwoff").value = row.mwOver;
+    $("mwoff").dataset.auto = "0";
+  } else {
+    $("mwoff").value = "";
+    $("mwoff").dataset.auto = "1";
+  }
+
+  if (mode === "a280") {
+    $("abs").value = row.val || "";
+    $("path").value = row.path || $("batchDefaultPath").value || "1";
+    $("dil").value = row.dil || $("batchDefaultDil").value || "1";
+  } else {
+    $("abs").value = res.predA280 !== null ? res.predA280.toPrecision(4) : "";
+    $("path").value = "1";
+    $("dil").value = "1";
+  }
+  compute();
+  refreshExport();
+  switchTab("single");
+}
+
+function parseCsvLine(line) {
+  const out = [];
+  let cur = "";
+  let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ",") { out.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function isPurePositiveNumber(s) {
+  return /^\d+(\.\d+)?([eE][+-]?\d+)?$/.test(String(s || "").trim()) && Number(s) > 0;
+}
+
+function looksLikeHeaderRow(cols) {
+  if (cols.length < 2) return false;
+  const joined = cols.join(" ").toLowerCase();
+  const hasKeyword = /(name|名称|蛋白|样品|sample|seq|序列|a280|abs|吸光|conc|浓度|mg\/ml|µm|um|光程|path|稀释|dil|mw|分子量|eps|ε)/.test(joined);
+  const c1 = (cols[1] || "").trim();
+  const c2 = (cols[2] || "").trim();
+  const secondIsDataSeq = /^[A-Za-z]{12,}$/.test(c1.replace(/\s+/g, ""));
+  const thirdIsDataNum = c2 !== "" && isPurePositiveNumber(c2);
+  return hasKeyword && !secondIsDataSeq && !thirdIsDataNum;
+}
+
+function extractTaggedFastaValue(header) {
+  // 仅提取显式标注的数值或管道符后的纯数字，避免误把 P0CG48 之类登录号当成浓度
+  let m = header.match(/(?:a280|abs|conc|mg\/ml|ug\/ul|µm|um)\s*[:=]\s*(\d+(?:\.\d+)?)/i);
+  if (m) return m[1];
+  const parts = header.split("|").map(p => p.trim());
+  for (let i = parts.length - 1; i >= 1; i--) {
+    if (isPurePositiveNumber(parts[i])) return parts[i];
+  }
+  return "";
+}
+
+function parseBatchText(text, mode) {
+  const rawLines = String(text || "").split(/\r?\n/);
+  const lines = rawLines.map(l => l.trim()).filter(l => l.length > 0 && !l.startsWith("#"));
+  if (!lines.length) return { rows: [], format: "", hasMwOverride: false };
+
+  let hasMwOverride = false;
+  // Multi-FASTA 分支
+  if (lines[0].startsWith(">")) {
+    const rows = [];
+    let curHeader = null;
+    let curSeq = [];
+    const flush = () => {
+      if (curHeader === null) return;
+      const cleanName = curHeader.split(/[|\t]/)[0].trim().split(/\s+/)[0] || ("Seq_" + (rows.length + 1));
+      const val = extractTaggedFastaValue(curHeader);
+      rows.push(createEmptyBatchRow({ name: cleanName, seq: curSeq.join(""), val }));
+    };
+    lines.forEach(line => {
+      if (line.startsWith(">")) {
+        flush();
+        curHeader = line.slice(1).trim();
+        curSeq = [];
+      } else {
+        curSeq.push(line);
+      }
+    });
+    flush();
+    return { rows, format: "Multi-FASTA", hasMwOverride };
+  }
+
+  // 表格分支：优先级 Tab > 逗号 > 空白
+  const hasTab = lines.some(l => l.includes("\t"));
+  const hasComma = !hasTab && lines.some(l => l.includes(","));
+  const format = hasTab ? "TSV" : (hasComma ? "CSV" : "空白分隔");
+  const splitLine = l => hasTab ? l.split("\t").map(c => c.trim()) : (hasComma ? parseCsvLine(l) : l.split(/\s+/));
+
+  let startIdx = 0;
+  const firstCols = splitLine(lines[0]);
+  if (looksLikeHeaderRow(firstCols)) startIdx = 1;
+
+  const rows = [];
+  for (let i = startIdx; i < lines.length; i++) {
+    const cols = splitLine(lines[i]);
+    if (!cols.length || cols.every(c => !c)) continue;
+
+    let name = "", seq = "", val = "", path = "", dil = "", epsOver = "", mwOver = "";
+    if (cols.length === 1) {
+      seq = cols[0];
+    } else if (cols.length === 2) {
+      if (isPurePositiveNumber(cols[1])) {
+        if (cleanSeq(cols[0]).length >= 8 && /^[A-Za-z\s]+$/.test(cols[0])) {
+          seq = cols[0];
+          val = cols[1];
+        } else {
+          name = cols[0];
+          val = cols[1];
+        }
+      } else {
+        name = cols[0];
+        seq = cols[1];
+      }
+    } else {
+      name = cols[0] || "";
+      if (isPurePositiveNumber(cols[1])) {
+        mwOver = cols[1];
+        hasMwOverride = true;
+      } else {
+        seq = cols[1] || "";
+      }
+      val = cols[2] || "";
+      if (mode === "a280") {
+        path = cols[3] || "";
+        dil = cols[4] || "";
+        if (cols[5]) epsOver = cols[5];
+        if (cols[6]) { mwOver = cols[6]; hasMwOverride = true; }
+      } else {
+        if (cols[3]) epsOver = cols[3];
+        if (cols[4]) { mwOver = cols[4]; hasMwOverride = true; }
+      }
+    }
+    rows.push(createEmptyBatchRow({ name, seq, val, path, dil, epsOver, mwOver }));
+  }
+  return { rows, format, hasMwOverride };
+}
+
+function setBatchMsg(msg, isErr) {
+  const el = $("batchImportMsg");
+  el.textContent = msg;
+  el.className = "hint " + (msg ? (isErr ? "msg-err" : "msg-ok") : "");
+}
+
+function importBatchFromPaste(replace) {
+  const text = $("batchPaste").value;
+  if (!text.trim()) { setBatchMsg("请先在输入框中粘贴数据，或点击「导入本地文件」。", true); return; }
+  const { rows, format, hasMwOverride } = parseBatchText(text, getBatchMode());
+  if (!rows.length) { setBatchMsg("未能解析出有效条目，请检查分隔格式。", true); return; }
+  if (replace) {
+    batchRows = rows;
+  } else {
+    // 去掉开头全是空白的占位行再追加
+    const hasContent = batchRows.some(r => !computeBatchRow(r).isBlank);
+    batchRows = hasContent ? batchRows.concat(rows) : rows;
+  }
+  if (hasMwOverride) $("batchShowOverride").checked = true;
+  renderBatchTable();
+  setBatchMsg(`已按 ${format} 格式${replace ? "替换" : "追加"} ${rows.length} 条记录。`, false);
+}
+
+function clearBatch() {
+  batchRows = [createEmptyBatchRow(), createEmptyBatchRow(), createEmptyBatchRow()];
+  $("batchPaste").value = "";
+  setBatchMsg("", false);
+  $("batchExportStatus").textContent = "";
+  renderBatchTable();
+}
+
+function loadBatchExample() {
+  const mode = getBatchMode();
+  const sampleVals = {
+    a280: ["0.446", "0.785", "0.520", "0.350"],
+    mgml: ["2.56", "0.30", "0.64", "0.10"],
+    um:   ["300",  "21",   "24",   "50"]
+  }[mode] || ["0.446", "0.785", "0.520", "0.350"];
+
+  batchRows = [
+    createEmptyBatchRow({
+      name: "Human_Ubiquitin",
+      seq: "MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG",
+      val: sampleVals[0]
+    }),
+    createEmptyBatchRow({
+      name: "Lysozyme_HEW",
+      seq: "KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL",
+      val: sampleVals[1]
+    }),
+    createEmptyBatchRow({
+      name: "EGFP",
+      seq: "MVSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKQHDFFKSAMPEGYVQERTIFFKDDGNYKTRAEVKFEGDTLVNRIELKGIDFKEDGNILGHKLEYNYNSHNVYIMADKQKNGIKVNFKIRHNIEDGSVQLADHYQQNTPIGDGPVLLPDNHYLSTQSALSKDPNEKRDHMVLLEFVTAAGITLGMDELYK",
+      val: sampleVals[2]
+    }),
+    createEmptyBatchRow({
+      name: "DNA_Sample_Peptide",
+      seq: "ATGCAGATCTTTGTGAAGACCCTGACTGGTAAGACCATCACTCTGTGGTATTAA",
+      val: sampleVals[3]
+    })
+  ];
+  renderBatchTable();
+  setBatchMsg("已载入 4 条批量示例（含 AA 蛋白与 DNA 序列）。", false);
+}
+
+function downloadTextFile(filename, content, mime, withBom) {
+  const payload = withBom ? "\uFEFF" + content : content;
+  const blob = new Blob([payload], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// 批量事件绑定
+$("batchMode").addEventListener("change", recomputeAllBatchDOM);
+$("batchFrame").addEventListener("change", recomputeAllBatchDOM);
+$("batchCys").addEventListener("change", recomputeAllBatchDOM);
+$("batchDefaultPath").addEventListener("input", recomputeAllBatchDOM);
+$("batchDefaultDil").addEventListener("input", recomputeAllBatchDOM);
+$("batchShowOverride").addEventListener("change", updateBatchTableHeaderAndClasses);
+$("batchExportFmt").addEventListener("change", refreshBatchSummaryAndExport);
+
+$("batchImportAppendBtn").addEventListener("click", () => importBatchFromPaste(false));
+$("batchImportReplaceBtn").addEventListener("click", () => importBatchFromPaste(true));
+$("batchFileBtn").addEventListener("click", () => $("batchFileInput").click());
+$("batchFileInput").addEventListener("change", e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    $("batchPaste").value = String(ev.target.result || "");
+    importBatchFromPaste(false);
+    e.target.value = "";
+  };
+  reader.onerror = () => setBatchMsg("读取本地文件失败。", true);
+  reader.readAsText(file, "UTF-8");
+});
+$("batchExampleBtn").addEventListener("click", loadBatchExample);
+$("batchFromSingleBtn").addEventListener("click", () => {
+  const seqRaw = $("seq").value.trim();
+  const absRaw = $("abs").value.trim();
+  if (!seqRaw && !absRaw) { setBatchMsg("单样品工作台①②当前为空。", true); return; }
+  const mode = getBatchMode();
+  let val = absRaw;
+  if (mode === "mgml") val = R.conc && R.conc.mgmL !== undefined ? String(R.conc.mgmL) : "";
+  else if (mode === "um") val = R.conc && R.conc.uM !== undefined ? String(R.conc.uM) : "";
+  let name = "Single_Sample";
+  const m = seqRaw.match(/^>\s*([^\s|]+)/m);
+  if (m) name = m[1];
+  const row = createEmptyBatchRow({
+    name,
+    seq: cleanSeq(seqRaw),
+    val,
+    path: $("path").value || "",
+    dil: $("dil").value || "",
+    epsOver: $("eps").dataset.auto === "0" ? $("eps").value : "",
+    mwOver: $("mwoff").dataset.auto === "0" ? $("mwoff").value : ""
+  });
+  const hasContent = batchRows.some(r => !computeBatchRow(r).isBlank);
+  batchRows = hasContent ? batchRows.concat([row]) : [row];
+  if (row.epsOver || row.mwOver) $("batchShowOverride").checked = true;
+  renderBatchTable();
+  setBatchMsg("已从单样品①②加入 1 行（" + name + "）。", false);
+});
+
+$("batchAddRowBtn").addEventListener("click", () => {
+  batchRows.push(createEmptyBatchRow());
+  renderBatchTable();
+});
+$("batchAdd5Btn").addEventListener("click", () => {
+  for (let i = 0; i < 5; i++) batchRows.push(createEmptyBatchRow());
+  renderBatchTable();
+});
+$("batchFillDownBtn").addEventListener("click", () => {
+  let prevSeq = "", prevMw = "", prevEps = "";
+  let filled = 0;
+  batchRows.forEach(row => {
+    const hasSeq = String(row.seq || "").trim() !== "";
+    const hasMw = String(row.mwOver || "").trim() !== "";
+    if (hasSeq || hasMw) {
+      prevSeq = row.seq;
+      prevMw = row.mwOver;
+      prevEps = row.epsOver;
+    } else if ((prevSeq || prevMw) && String(row.val || "").trim() !== "") {
+      row.seq = prevSeq;
+      row.mwOver = prevMw;
+      row.epsOver = prevEps;
+      filled++;
+    }
+  });
+  renderBatchTable();
+  setBatchMsg(filled ? `已为 ${filled} 行填充上一行的序列/覆盖值。` : "没有需要沿用序列的空行。", false);
+});
+$("batchClearBtn").addEventListener("click", clearBatch);
+
+$("batchCopyBtn").addEventListener("click", async () => {
+  const fmtType = $("batchExportFmt").value;
+  const text = formatBatchExport(fmtType);
+  const st = $("batchExportStatus");
+  if (!text) { st.textContent = "没有可复制的批量结果"; return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    st.textContent = "已复制 " + fmtType.toUpperCase() + " 到剪贴板";
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    st.textContent = ok ? "已复制到剪贴板" : "复制失败，请从预览框手动复制";
+  }
+  setTimeout(() => { st.textContent = ""; }, 3000);
+});
+$("batchDownloadCsvBtn").addEventListener("click", () => {
+  const text = formatBatchExport("csv");
+  if (!text) { $("batchExportStatus").textContent = "没有可导出的批量结果"; return; }
+  downloadTextFile("protein_concentration_batch.csv", text, "text/csv;charset=utf-8", true);
+  $("batchExportStatus").textContent = "已下载 CSV";
+  setTimeout(() => { $("batchExportStatus").textContent = ""; }, 3000);
+});
+$("batchDownloadTsvBtn").addEventListener("click", () => {
+  const text = formatBatchExport("tsv");
+  if (!text) { $("batchExportStatus").textContent = "没有可导出的批量结果"; return; }
+  downloadTextFile("protein_concentration_batch.tsv", text, "text/tab-separated-values;charset=utf-8", false);
+  $("batchExportStatus").textContent = "已下载 TSV";
+  setTimeout(() => { $("batchExportStatus").textContent = ""; }, 3000);
+});
+
+batchRows = [createEmptyBatchRow(), createEmptyBatchRow(), createEmptyBatchRow()];
+renderBatchTable();
 
 compute();
 refreshExport();
+switchTab("single");
 </script>
 </body>
 </html>
